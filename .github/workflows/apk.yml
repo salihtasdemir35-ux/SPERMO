@@ -1,0 +1,24 @@
+name: APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip olarak yuklendiyse ac
+        run: |
+          Z=$(ls SPERMO*.zip 2>/dev/null | head -1 || true)
+          if [ -n "$Z" ]; then unzip -oq "$Z"; fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install
+      - run: npm run android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk SPERMO.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: SPERMO-apk, path: SPERMO.apk }
